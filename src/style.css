@@ -1,0 +1,17 @@
+/* style.css */
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #000; /* 余白を黒にして違和感をなくす */
+  display: flex;
+  justify-content: center; /* 横方向の中央 */
+  align-items: center;    /* 縦方向の中央 */
+  height: 100vh;          /* 画面いっぱいの高さ */
+  overflow: hidden;       /* スクロールバーを出さない */
+}
+
+canvas {
+  background-color: #050510;
+  box-shadow: 0 0 20px rgba(0,0,0,0.5); /* 境界を少し綺麗に */
+  display: block;
+}
