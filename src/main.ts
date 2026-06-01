@@ -70,8 +70,8 @@ class Star {
     this.y = Math.random() * 600;
     this.s = Math.random() * 2 + 1; // 星の速さ/サイズ
   }
-  update(ts: number) {
-    this.x -= this.s * ts;
+  update(ts: number, dt: number) {
+    this.x -= this.s * ts * dt * 60; // 60は基準FPS換算
     if (this.x < 0) this.x = 800;
   }
 }
@@ -228,24 +228,27 @@ class SpaceGame {
   /**
    * 更新ロジック
    */
-  update() {
+  update(dt: number) {
     this.gameTick++;
     
+    // dtを正規化（60FPS想定）
+    const frameDt = dt * 60;
+
     // スロー演出の回復処理
     if (this.timeScale < 1.0) {
-      this.timeScale += 0.05; 
+      this.timeScale += 0.05 * frameDt; 
       if (this.timeScale > 1.0) this.timeScale = 1.0;
     }
 
     // 各種演出の更新
-    this.stars.forEach(s => s.update(this.timeScale));
+    this.stars.forEach(s => s.update(this.timeScale, dt));
     this.particles.forEach(p => {
-      p.x += p.vx * this.timeScale;
-      p.y += p.vy * this.timeScale;
-      p.life -= 0.03 * this.timeScale;
+      p.x += p.vx * this.timeScale * frameDt;
+      p.y += p.vy * this.timeScale * frameDt;
+      p.life -= 0.03 * this.timeScale * frameDt;
     });
     this.particles = this.particles.filter(p => p.life > 0);
-    if (this.shake > 0) this.shake *= 0.9;
+    if (this.shake > 0) this.shake *= Math.pow(0.9, frameDt);
 
     // 非プレイ時は更新停止（ただし背景などは動かす）
     if (this.state !== "PLAYING") return;
@@ -261,14 +264,14 @@ class SpaceGame {
 
     // プレイヤー移動（timeScaleを考慮）
     const p = this.player;
-    if (this.keys['a']) { p.vx -= 0.6 * this.timeScale; p.facing = -1; p.anim += 0.2 * this.timeScale; }
-    if (this.keys['d']) { p.vx += 0.6 * this.timeScale; p.facing = 1; p.anim += 0.2 * this.timeScale; }
-    p.vx *= 0.9; 
-    p.vy += 0.5 * p.gDir; // 重力加速度
+    if (this.keys['a']) { p.vx -= 0.6 * this.timeScale * frameDt; p.facing = -1; p.anim += 0.2 * this.timeScale * frameDt; }
+    if (this.keys['d']) { p.vx += 0.6 * this.timeScale * frameDt; p.facing = 1; p.anim += 0.2 * this.timeScale * frameDt; }
+    p.vx *= Math.pow(0.9, frameDt); 
+    p.vy += 0.5 * p.gDir * frameDt; // 重力加速度
 
     // 物理衝突判定
-    p.x += p.vx; this.checkWallCollision(true);
-    p.y += p.vy; this.checkWallCollision(false);
+    p.x += p.vx * frameDt; this.checkWallCollision(true);
+    p.y += p.vy * frameDt; this.checkWallCollision(false);
 
     // ステージ内オブジェクトとの判定
     this.objects.forEach(obj => {
@@ -276,9 +279,9 @@ class SpaceGame {
 
       // 動く壁の計算
       if (obj.type === 5) {
-        obj.timer += (0.02 + 0.01*this.level) * this.timeScale;
+        obj.timer += (0.02 + 0.01*this.level) * this.timeScale * frameDt;
         obj.y = obj.baseY + Math.sin(obj.timer+ obj.seed * 10) * 120;
-        obj.ang += 0.02 * this.timeScale;
+        obj.ang += 0.02 * this.timeScale * frameDt;
       }
 
       const d = Math.hypot(p.x - obj.x, p.y - obj.y);
@@ -307,9 +310,9 @@ class SpaceGame {
       this.debris.push(new Debris(850, Math.random() * 600, debrisSpeed, (Math.random() - 0.5) * 1));
     }
     this.debris.forEach(d => {
-      d.x += d.vx * this.timeScale;
-      d.y += d.vy * this.timeScale;
-      d.ang += d.rot * this.timeScale;
+      d.x += d.vx * this.timeScale * frameDt;
+      d.y += d.vy * this.timeScale * frameDt;
+      d.ang += d.rot * this.timeScale * frameDt;
       if (Math.hypot(p.x - d.x, p.y - d.y) < 22) this.triggerDeath();
     });
     this.debris = this.debris.filter(d => d.x > -50);
@@ -541,9 +544,13 @@ canvas.addEventListener('click', (e) => {
 });
 
 // 無限ループ開始
-const loop = () => { 
-  game.update(); 
+let lastTime = 0;
+const loop = (timestamp: number) => { 
+  const dt = (timestamp - lastTime) / 1000;
+  lastTime = timestamp;
+  
+  game.update(dt); 
   game.draw(); 
   requestAnimationFrame(loop); 
 };
-loop();
+requestAnimationFrame(loop);
