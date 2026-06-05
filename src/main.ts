@@ -492,9 +492,7 @@ class SpaceGame {
   }
 }
 
-/**
- * 4) システム初期化 & メインループ
- */
+// 4) システム初期化 & メインループ
 const canvas = document.createElement('canvas');
 canvas.width = 800;
 canvas.height = 600;
