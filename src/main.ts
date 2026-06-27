@@ -368,6 +368,13 @@ class SpaceGame {
       this.drawText("GRAVITY SPACE", 400, 250, "40px Courier");
       this.drawText("CLICK TO START", 400, 320, "20px Courier");
     } 
+    else if (this.state === "HOWTO") {
+      this.drawText("HOW TO PLAY", 400, 100, "30px Courier", "center", "#5f5");
+      this.drawText("A / D : MOVE", 400, 200, "20px Courier");
+      this.drawText("SPACE : REVERSE GRAVITY & SLOW MOTION", 400, 250, "20px Courier");
+      this.drawText("COLLECT ALL FUEL TO OPEN THE GOAL", 400, 300, "20px Courier");
+      this.drawText("CLICK TO NEXT", 400, 450, "20px Courier", "center", "#aaa");
+    }
     else if (this.state === "SELECT") {
       this.drawText("SELECT LEVEL", 400, 100, "30px Courier");
       for (let i = 0; i < 3; i++) {
@@ -523,8 +530,11 @@ canvas.addEventListener('click', (e) => {
   const y = (e.clientY - rect.top) * (canvas.height / rect.height);
 
   if (game.state === "TITLE") {
-    game.state = "SELECT";
+    game.state = "HOWTO"; // タイトルから説明画面へ
   } 
+  else if (game.state === "HOWTO") {
+    game.state = "SELECT"; // 説明画面からレベル選択へ
+  }
   else if (game.state === "SELECT") {
     for (let i = 0; i < 3; i++) {
       if (x > 300 && x < 500 && y > 180 + i * 80 && y < 230 + i * 80) game.startLevel(i);
