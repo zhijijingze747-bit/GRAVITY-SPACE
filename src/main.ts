@@ -371,9 +371,11 @@ class SpaceGame {
     else if (this.state === "HOWTO") {
       this.drawText("HOW TO PLAY", 400, 100, "30px Courier", "center", "#5f5");
       this.drawText("A / D : MOVE", 400, 200, "20px Courier");
-      this.drawText("SPACE : REVERSE GRAVITY & SLOW MOTION", 400, 250, "20px Courier");
-      this.drawText("COLLECT ALL FUEL TO OPEN THE GOAL", 400, 300, "20px Courier");
-      this.drawText("CLICK TO NEXT", 400, 450, "20px Courier", "center", "#aaa");
+      this.drawText("SPACE : REVERSE GRAVITY", 400, 250, "20px Courier");
+      this.drawFuel(300, 310); // アイコンを描画
+      this.drawText("COLLECT ALL FUEL", 400, 315, "20px Courier", "left");
+      this.drawRocketGoal(300, 370); // アイコンを描画
+      this.drawText("TO OPEN THE GOAL", 400, 375, "20px Courier", "left");      this.drawText("CLICK TO NEXT", 400, 450, "20px Courier", "center", "#aaa");
     }
     else if (this.state === "SELECT") {
       this.drawText("SELECT LEVEL", 400, 100, "30px Courier");
